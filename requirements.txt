@@ -1,0 +1,7 @@
+streamlit>=1.35.0
+torch>=2.0.0        # untuk load checkpoint .pt (Transformer / LSTM / GRU)
+xgboost>=2.0.0      # untuk load checkpoint XGBoost
+numpy
+pandas
+scikit-learn
+plotly

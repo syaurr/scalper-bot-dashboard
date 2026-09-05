@@ -1,0 +1,39 @@
+# Lingkungan virtual
+.venv/
+venv/
+env/
+
+# Singgahan Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Bobot model, ukurannya besar
+models/*.pt
+models/*.json
+models/*.bin
+models/*.pkl
+
+# Basis data dan data mentah
+data/*.db
+data/*.sqlite
+data/raw/
+data/processed/
+data/*.parquet
+
+# Keluaran percobaan
+debug_*.txt
+*.log
+
+# Berkas sistem
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Pengecualian, berkas ini dibaca program jadi wajib ikut dilacak
+!data/pengaturan_model.json
+
+*.csv
+*.parquet

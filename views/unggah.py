@@ -454,10 +454,10 @@ def _jalankan_proses(df_raw: pd.DataFrame) -> None:
         jenis = baris["klasifikasi"].lower() if baris["klasifikasi"] in ("bot", "manusia") else "netral"
         baris_html.append(
             f"<tr>"
-            f"<td style='padding:8px 12px;color:#F2F2F2;'>{baris['user_session']}</td>"
-            f"<td style='padding:8px 12px;color:#F2F2F2;font-variant-numeric:tabular-nums;'>{baris['skor']:.4f}</td>"
+            f"<td style='padding:8px 12px;color:var(--text-primary);'>{baris['user_session']}</td>"
+            f"<td style='padding:8px 12px;color:var(--text-primary);font-variant-numeric:tabular-nums;'>{baris['skor']:.4f}</td>"
             f"<td style='padding:8px 12px;'>{badge(baris['klasifikasi'].capitalize(), jenis)}</td>"
-            f"<td style='padding:8px 12px;color:#F2F2F2;font-variant-numeric:tabular-nums;'>{baris['latensi_ms']:.2f}</td>"
+            f"<td style='padding:8px 12px;color:var(--text-primary);font-variant-numeric:tabular-nums;'>{baris['latensi_ms']:.2f}</td>"
             f"</tr>"
         )
 
@@ -465,11 +465,11 @@ def _jalankan_proses(df_raw: pd.DataFrame) -> None:
         '<div class="bento" style="overflow-x:auto;">'
         '<table style="width:100%;border-collapse:collapse;font-family:Inter,sans-serif;">'
         '<thead>'
-        '<tr style="border-bottom:1px solid #2D2D2D;">'
-        '<th style="padding:8px 12px;text-align:left;color:#A0A0A0;font-weight:600;font-size:0.8rem;text-transform:uppercase;">Sesi</th>'
-        '<th style="padding:8px 12px;text-align:left;color:#A0A0A0;font-weight:600;font-size:0.8rem;text-transform:uppercase;">Skor</th>'
-        '<th style="padding:8px 12px;text-align:left;color:#A0A0A0;font-weight:600;font-size:0.8rem;text-transform:uppercase;">Klasifikasi</th>'
-        '<th style="padding:8px 12px;text-align:left;color:#A0A0A0;font-weight:600;font-size:0.8rem;text-transform:uppercase;">Latensi (ms)</th>'
+        '<tr style="border-bottom:1px solid var(--border-surface);">'
+        '<th style="padding:8px 12px;text-align:left;color:var(--text-secondary);font-weight:600;font-size:0.8rem;text-transform:uppercase;">Sesi</th>'
+        '<th style="padding:8px 12px;text-align:left;color:var(--text-secondary);font-weight:600;font-size:0.8rem;text-transform:uppercase;">Skor</th>'
+        '<th style="padding:8px 12px;text-align:left;color:var(--text-secondary);font-weight:600;font-size:0.8rem;text-transform:uppercase;">Klasifikasi</th>'
+        '<th style="padding:8px 12px;text-align:left;color:var(--text-secondary);font-weight:600;font-size:0.8rem;text-transform:uppercase;">Latensi (ms)</th>'
         '</tr>'
         '</thead>'
         '<tbody>'

@@ -1,4 +1,14 @@
-[theme]
-base                     = "dark"
-primaryColor             = "#1A73E8"
-font                     = "sans serif"
+[client]
+toolbarMode = "auto"
+
+[theme.light]
+primaryColor      = "#1A73E8"
+backgroundColor   = "#F8F9FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor         = "#202124"
+
+[theme.dark]
+primaryColor      = "#3B82F6"
+backgroundColor   = "#0F1117"
+secondaryBackgroundColor = "#1A1D27"
+textColor         = "#F0F2FF"

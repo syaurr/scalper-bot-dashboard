@@ -181,13 +181,13 @@ def _render_header_tabel() -> None:
     cols = st.columns(_HEADER_COLS)
     for col, label in zip(cols, _HEADER_LABELS):
         col.markdown(
-            f'<div style="font-size:0.72rem; font-weight:600; color:#A0A0A0; '
+            f'<div style="font-size:0.72rem; font-weight:600; color:var(--text-secondary); '
             f'text-transform:uppercase; letter-spacing:0.05em; padding:6px 0 4px 0;">'
             f'{label}</div>',
             unsafe_allow_html=True,
         )
     st.markdown(
-        '<hr style="border:none; border-top:1px solid #555555; margin:0 0 4px 0;">',
+        '<hr style="border:none; border-top:1px solid var(--border-active); margin:0 0 4px 0;">',
         unsafe_allow_html=True,
     )
 
@@ -203,25 +203,25 @@ def _render_baris(baris: dict) -> None:
 
     # Kolom 0: ID SESI
     cols[0].markdown(
-        f'<span style="font-size:0.85rem; color:#E8EAED; '
+        f'<span style="font-size:0.85rem; color:var(--text-primary); '
         f'font-family:var(--font-mono); font-weight:600;">{id_sesi}</span>',
         unsafe_allow_html=True,
     )
     # Kolom 1: MULAI
     cols[1].markdown(
-        f'<span style="font-size:0.85rem; color:#A0A0A0;">'
+        f'<span style="font-size:0.85rem; color:var(--text-secondary);">'
         f'{_format_waktu(baris.get("waktu_mulai"))}</span>',
         unsafe_allow_html=True,
     )
     # Kolom 2: DURASI
     cols[2].markdown(
-        f'<span style="font-size:0.85rem; color:#A0A0A0;">'
+        f'<span style="font-size:0.85rem; color:var(--text-secondary);">'
         f'{_format_durasi(baris.get("waktu_mulai"), baris.get("waktu_akhir"))}</span>',
         unsafe_allow_html=True,
     )
     # Kolom 3: KEJADIAN
     cols[3].markdown(
-        f'<span style="font-size:0.85rem; color:#A0A0A0; font-variant-numeric:tabular-nums;">'
+        f'<span style="font-size:0.85rem; color:var(--text-secondary); font-variant-numeric:tabular-nums;">'
         f'{baris.get("jumlah_kejadian", "—")}</span>',
         unsafe_allow_html=True,
     )
@@ -230,14 +230,14 @@ def _render_baris(baris: dict) -> None:
         cols[4].markdown(skor_bar(skor), unsafe_allow_html=True)
     else:
         cols[4].markdown(
-            '<span style="font-size:0.85rem; color:#A0A0A0;">—</span>',
+            '<span style="font-size:0.85rem; color:var(--text-secondary);">—</span>',
             unsafe_allow_html=True,
         )
     # Kolom 5: LATENSI
     latensi = baris.get("latensi_ms")
     teks_latensi = f"{round(latensi)} ms" if latensi is not None else "—"
     cols[5].markdown(
-        f'<span style="font-size:0.85rem; color:#A0A0A0; font-variant-numeric:tabular-nums;">'
+        f'<span style="font-size:0.85rem; color:var(--text-secondary); font-variant-numeric:tabular-nums;">'
         f'{teks_latensi}</span>',
         unsafe_allow_html=True,
     )
@@ -250,7 +250,7 @@ def _render_baris(baris: dict) -> None:
         st.rerun()
 
     st.markdown(
-        '<hr style="border:none; border-top:1px solid #444444; margin:2px 0;">',
+        '<hr style="border:none; border-top:1px solid var(--border-surface); margin:2px 0;">',
         unsafe_allow_html=True,
     )
 
@@ -335,7 +335,7 @@ def _render_daftar_sesi(semua_sesi: list[dict], total: int) -> None:
     st.markdown('<div style="margin-top:8px;">', unsafe_allow_html=True)
     if total_filter == 0:
         st.markdown(
-            '<div style="text-align:center; color:#A0A0A0; padding:32px 0; font-size:0.9rem;">'
+            '<div style="text-align:center; color:var(--text-secondary); padding:32px 0; font-size:0.9rem;">'
             'Tidak ada sesi yang cocok dengan filter saat ini.</div>',
             unsafe_allow_html=True,
         )
@@ -356,7 +356,7 @@ def _render_daftar_sesi(semua_sesi: list[dict], total: int) -> None:
                 st.rerun()
         with kol_info:
             st.markdown(
-                f'<div style="text-align:center; font-size:0.85rem; color:#A0A0A0; '
+                f'<div style="text-align:center; font-size:0.85rem; color:var(--text-secondary); '
                 f'padding-top:6px;">Halaman {halaman_aktif} dari {total_halaman} '
                 f'&nbsp;·&nbsp; {total_filter} sesi</div>',
                 unsafe_allow_html=True,
@@ -412,24 +412,21 @@ def _render_gauge(skor: float) -> None:
     """Render gauge lingkaran Plotly untuk skor 0-1."""
     try:
         import plotly.graph_objects as go  # noqa: PLC0415
-
+        
         warna_bar = "#EF4444" if skor >= 0.5 else "#10B981"
         level = _level_risiko(skor)
 
         fig = go.Figure(go.Indicator(
             mode="gauge+number",
             value=round(skor, 3),
-            number={"font": {"color": "#E8EAED", "family": "Poppins, Inter, sans-serif",
-                             "size": 28}, "valueformat": ".2f"},
+            number={"valueformat": ".2f"},
             gauge={
-                "axis": {"range": [0, 1], "tickwidth": 1, "tickcolor": "#555555",
-                         "tickfont": {"color": "#A0A0A0", "size": 11}},
+                "axis": {"range": [0, 1], "tickwidth": 1},
                 "bar": {"color": warna_bar, "thickness": 0.25},
-                "bgcolor": "#333333",
                 "borderwidth": 0,
                 "steps": [
-                    {"range": [0, 0.5], "color": "#064E3B"},
-                    {"range": [0.5, 1], "color": "#7F1D1D"},
+                    {"range": [0, 0.5], "color": "rgba(16, 185, 129, 0.15)"},
+                    {"range": [0.5, 1], "color": "rgba(239, 68, 68, 0.15)"},
                 ],
                 "threshold": {
                     "line": {"color": warna_bar, "width": 3},
@@ -437,17 +434,14 @@ def _render_gauge(skor: float) -> None:
                     "value": skor,
                 },
             },
-            title={"text": f'<span style="color:#A0A0A0; font-size:13px;">{level}</span>',
+            title={"text": f'<span style="font-size:13px; opacity:0.8;">{level}</span>',
                    "font": {"family": "Poppins, Inter, sans-serif"}},
         ))
         fig.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
             margin=dict(t=20, b=0, l=20, r=20),
             height=220,
-            font=dict(color="#E8EAED", family="Poppins, Inter, sans-serif"),
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width='stretch', theme="streamlit")
     except ImportError:
         st.metric("Skor Bot", f"{skor:.2f}")
 
@@ -457,7 +451,7 @@ def _render_kartu_skor(data: dict, kejadian_list: list[dict]) -> None:
     skor = data.get("skor")
 
     st.markdown(
-        '<div style="font-size:0.72rem; font-weight:600; color:#A0A0A0; '
+        '<div style="font-size:0.72rem; font-weight:600; color:var(--text-secondary); '
         'text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">Skor Deteksi</div>',
         unsafe_allow_html=True,
     )
@@ -466,7 +460,7 @@ def _render_kartu_skor(data: dict, kejadian_list: list[dict]) -> None:
         _render_gauge(skor)
     else:
         st.markdown(
-            '<div style="color:#A0A0A0; font-size:0.9rem; padding:20px 0;">Belum ada skor</div>',
+            '<div style="color:var(--text-secondary); font-size:0.9rem; padding:20px 0;">Belum ada skor</div>',
             unsafe_allow_html=True,
         )
 
@@ -500,9 +494,9 @@ def _render_kartu_skor(data: dict, kejadian_list: list[dict]) -> None:
     for label_stat, nilai_stat in stats:
         st.markdown(
             f'<div style="display:flex; justify-content:space-between; '
-            f'padding:6px 0; border-bottom:1px solid #444444;">'
-            f'  <span style="font-size:0.82rem; color:#A0A0A0; font-weight:500;">{label_stat}</span>'
-            f'  <span style="font-size:0.82rem; color:#E8EAED; font-weight:600; font-family:var(--font-mono); font-variant-numeric:tabular-nums;">'
+            f'padding:6px 0; border-bottom:1px solid var(--border-surface);">'
+            f'  <span style="font-size:0.82rem; color:var(--text-secondary); font-weight:500;">{label_stat}</span>'
+            f'  <span style="font-size:0.82rem; color:var(--text-primary); font-weight:600; font-family:var(--font-mono); font-variant-numeric:tabular-nums;">'
             f'{nilai_stat}</span>'
             f'</div>',
             unsafe_allow_html=True,
@@ -521,9 +515,9 @@ def _render_kartu_attention(
     st.markdown(
         '<div style="display:flex; justify-content:space-between; align-items:center; '
         'margin-bottom:8px;">'
-        '  <div style="font-size:0.72rem; font-weight:600; color:#A0A0A0; '
+        '  <div style="font-size:0.72rem; font-weight:600; color:var(--text-secondary); '
         '  text-transform:uppercase; letter-spacing:0.06em;">Urutan Kejadian &amp; Bobot Attention</div>'
-        '  <div style="font-size:0.7rem; color:#A0A0A0; font-style:italic;">'
+        '  <div style="font-size:0.7rem; color:var(--text-secondary); font-style:italic;">'
         '  makin merah = makin berpengaruh</div>'
         '</div>',
         unsafe_allow_html=True,
@@ -538,9 +532,9 @@ def _render_kartu_attention(
         for k in kejadian_list:
             st.markdown(
                 f'<div style="display:flex; gap:12px; padding:4px 0; '
-                f'border-bottom:1px solid #E8EAED; font-size:0.82rem;">'
-                f'  <span style="color:#A0A0A0; min-width:40px;">{_format_waktu(k.get("event_time"))}</span>'
-                f'  <span style="color:#F2F2F2;">{k.get("event_type", "—")}</span>'
+                f'border-bottom:1px solid var(--text-primary); font-size:0.82rem;">'
+                f'  <span style="color:var(--text-secondary); min-width:40px;">{_format_waktu(k.get("event_time"))}</span>'
+                f'  <span style="color:var(--text-primary);">{k.get("event_type", "—")}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -573,17 +567,17 @@ def _render_kartu_attention(
 
         st.markdown(
             f'<div style="display:flex; align-items:center; gap:10px; '
-            f'padding:6px 0; border-bottom:1px solid #444444;">'
-            f'  <span style="font-size:0.78rem; color:#A0A0A0; font-family:var(--font-mono); min-width:42px; flex-shrink:0;">'
+            f'padding:6px 0; border-bottom:1px solid var(--border-surface);">'
+            f'  <span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono); min-width:42px; flex-shrink:0;">'
             f'{_format_waktu(k.get("event_time"))}</span>'
-            f'  <span style="font-size:0.82rem; color:#E8EAED; font-weight:600; min-width:75px; flex-shrink:0;">'
+            f'  <span style="font-size:0.82rem; color:var(--text-primary); font-weight:600; min-width:75px; flex-shrink:0;">'
             f'{k.get("event_type", "—")}</span>'
-            f'  <div style="width:{_BAR_LEBAR_MAX}px; height:6px; background:#444444; '
+            f'  <div style="width:{_BAR_LEBAR_MAX}px; height:6px; background:var(--border-surface); '
             f'border-radius:999px; overflow:hidden; flex-shrink:0;">'
             f'    <div style="width:{lebar}px; height:100%; background:{warna_hex}; '
             f'    border-radius:999px;"></div>'
             f'  </div>'
-            f'  <span style="font-size:0.75rem; color:#A0A0A0; font-family:var(--font-mono); font-variant-numeric:tabular-nums;">'
+            f'  <span style="font-size:0.75rem; color:var(--text-secondary); font-family:var(--font-mono); font-variant-numeric:tabular-nums;">'
             f'{b_raw:.3f}</span>'
             f'</div>',
             unsafe_allow_html=True,
@@ -662,9 +656,9 @@ def _render_detail_sesi(id_sesi: str) -> None:
     with kol_bc:
         st.markdown(
             f'<div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">'
-            f'  <span style="font-size:0.85rem; color:#A0A0A0;">Daftar Sesi</span>'
-            f'  <span style="color:#555555;">/</span>'
-            f'  <span style="font-size:0.85rem; color:#E8EAED; '
+            f'  <span style="font-size:0.85rem; color:var(--text-secondary);">Daftar Sesi</span>'
+            f'  <span style="color:var(--border-active);">/</span>'
+            f'  <span style="font-size:0.85rem; color:var(--text-primary); '
             f'  font-family:var(--font-mono); font-weight:600;">{id_sesi}</span>'
             f'  &nbsp;{badge(label, jenis)}'
             f'</div>',
@@ -676,7 +670,7 @@ def _render_detail_sesi(id_sesi: str) -> None:
             st.rerun()
 
     st.markdown(
-        '<hr style="border:none; border-top:1px solid #2D2D2D; margin:8px 0 16px 0;">',
+        '<hr style="border:none; border-top:1px solid var(--border-surface); margin:8px 0 16px 0;">',
         unsafe_allow_html=True,
     )
 

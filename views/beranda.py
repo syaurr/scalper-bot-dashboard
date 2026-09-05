@@ -20,16 +20,17 @@ from utils.style import badge, card, page_header, skor_bar
 # ---------------------------------------------------------------------------
 # Warna semantik 3 tingkat (sinkron dengan unggah.py)
 # ---------------------------------------------------------------------------
-_WARNA: dict[str, str] = {
-    "Bot":          "#EF4444",
-    "Manusia":      "#10B981",
-    "Perlu Tinjau": "#F59E0B",
-    
-    # fallback
-    "bot":          "#EF4444",
-    "manusia":      "#10B981",
-    "perlu tinjau": "#F59E0B",
-}
+def _warna_chart() -> dict[str, str]:
+    """Warna semantik untuk chart — adaptif terhadap tema aktif."""
+    is_dark = st.context.theme.type == "dark"
+    return {
+        "Bot":          "#EF4444" if is_dark else "#C5221F",
+        "Manusia":      "#10B981" if is_dark else "#137333",
+        "Perlu Tinjau": "#F59E0B" if is_dark else "#B06000",
+        "bot":          "#EF4444" if is_dark else "#C5221F",
+        "manusia":      "#10B981" if is_dark else "#137333",
+        "perlu tinjau": "#F59E0B" if is_dark else "#B06000",
+    }
 
 _JENIS_BADGE: dict[str, str] = {
     "Bot":          "bot",
@@ -161,7 +162,7 @@ def _render_kartu_metrik(
     pct_manusia = n_manusia / total_klas * 100
 
     latensi_str = f"{avg_latensi:,.0f} ms" if avg_latensi is not None else "—"
-    latensi_target = '<span style="color:#10B981">&lt; target 50 ms</span>' if avg_latensi and avg_latensi < 50 else '—'
+    latensi_target = '<span style="color:var(--accent-green)">&lt; target 50 ms</span>' if avg_latensi and avg_latensi < 50 else '—'
 
     html = (
         '<div class="bento-grid">'
@@ -169,18 +170,18 @@ def _render_kartu_metrik(
         + card(
             judul="Total sesi diuji",
             nilai=f"{total_sesi:,.0f}".replace(",", "."),
-            subteks=f'<span style="color:#3B82F6">{total_kejadian:,.0f}'.replace(",", ".") + ' kejadian</span>',
+            subteks=f'<span style="color:var(--accent-blue)">{total_kejadian:,.0f}'.replace(",", ".") + ' kejadian</span>',
             ukuran="sekunder",
-            warna_dot="#3B82F6",
+            warna_dot="var(--accent-blue)",
         )
         # Kartu 2: Bot %
         + card(
             judul="Terdeteksi bot",
             nilai=f"{pct_bot:.1f}%".replace(".", ","),
-            subteks=f'<span style="color:#EF4444">▲ 1,4% vs baseline</span>', # Mock data statis untuk baseline demo
+            subteks=f'<span style="color:var(--accent-red)">▲ 1,4% vs baseline</span>', # Mock data statis untuk baseline demo
             ukuran="sekunder",
-            warna_angka="#EF4444",
-            warna_dot="#EF4444",
+            warna_angka="var(--accent-red)",
+            warna_dot="var(--accent-red)",
         )
         # Kartu 3: Manusia %
         + card(
@@ -188,8 +189,8 @@ def _render_kartu_metrik(
             nilai=f"{pct_manusia:.1f}%".replace(".", ","),
             subteks="terverifikasi",
             ukuran="sekunder",
-            warna_angka="#10B981",
-            warna_dot="#10B981",
+            warna_angka="var(--accent-green)",
+            warna_dot="var(--accent-green)",
         )
         # Kartu 4: Latensi rata-rata
         + card(
@@ -197,7 +198,7 @@ def _render_kartu_metrik(
             nilai=latensi_str,
             subteks=latensi_target,
             ukuran="sekunder",
-            warna_dot="#A0A0A0",
+            warna_dot="var(--text-muted)",
         )
         + '</div>'
     )
@@ -210,7 +211,7 @@ def _render_donut(proporsi: dict[str, int]) -> None:
 
     # Urutan tampilan: Bot, Perlu Tinjau, Manusia
     urutan = ["Bot", "Perlu Tinjau", "Manusia", "bot", "perlu tinjau", "manusia"]
-    labels, values, colors = [], [], []
+    labels, values = [], []
     seen = set()
     for k in urutan:
         norm_k = k.title() if k.islower() else k
@@ -221,41 +222,39 @@ def _render_donut(proporsi: dict[str, int]) -> None:
             seen.add(norm_k)
             labels.append(norm_k)
             values.append(v)
-            colors.append(_WARNA.get(norm_k, "#5E9FE8"))
 
     if not values:
         st.info("Belum ada data klasifikasi.")
         return
 
+    _WARNA = _warna_chart()
+    colors = [_WARNA.get(lbl, "#3B82F6") for lbl in labels]
+
     fig = go.Figure(go.Pie(
         labels=labels,
         values=values,
-        marker=dict(colors=colors, line=dict(color="#1E1E1E", width=2)),
+        marker=dict(colors=colors, line=dict(width=2)),
         hole=0.58,
         textinfo="percent",
-        textfont=dict(family="Poppins, Inter, sans-serif", size=13, color="#1E1E1E"),
         hovertemplate="<b>%{label}</b><br>Jumlah: %{value} sesi (%{percent})<extra></extra>",
     ))
     fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#E8EAED", family="Poppins, Inter, sans-serif"),
         margin=dict(t=10, b=10, l=10, r=10),
         showlegend=True,
         legend=dict(
             orientation="h", yanchor="bottom", y=-0.28,
-            font=dict(color="#A0A0A0", size=12),
+            font=dict(size=12),
         ),
         height=300,
     )
     with st.container(border=True):
         st.markdown(
-            '<div style="font-size:0.75rem;font-weight:600;color:#A0A0A0;'
+            '<div style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);'
             'text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">'
             'Distribusi Klasifikasi</div>',
             unsafe_allow_html=True,
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme="streamlit")
 
 
 def _render_tren(tren: list[dict]) -> None:
@@ -270,6 +269,10 @@ def _render_tren(tren: list[dict]) -> None:
     pct_bot = [t["pct_bot"] for t in tren]
     rata_rata = sum(pct_bot) / len(pct_bot) if pct_bot else 0.0
 
+    is_dark = st.context.theme.type == "dark"
+    warna_bot = "#EF4444" if is_dark else "#C5221F"
+    warna_rata = "#F59E0B" if is_dark else "#B06000"
+
     fig = go.Figure()
 
     # Area Bot
@@ -277,10 +280,10 @@ def _render_tren(tren: list[dict]) -> None:
         x=tanggal, y=pct_bot,
         mode="lines+markers",
         name="Bot %",
-        line=dict(color="#EF4444", width=2.5),
+        line=dict(color=warna_bot, width=2.5),
         fill="tozeroy",
-        fillcolor="rgba(239, 68, 68, 0.15)",
-        marker=dict(size=6, color="#EF4444"),
+        fillcolor=f"{'rgba(239, 68, 68, 0.15)' if is_dark else 'rgba(197, 34, 31, 0.10)'}",
+        marker=dict(size=6, color=warna_bot),
         hovertemplate="%{x}<br>Bot: %{y:.1f}%<extra></extra>",
     ))
 
@@ -290,33 +293,28 @@ def _render_tren(tren: list[dict]) -> None:
         y=[rata_rata, rata_rata],
         mode="lines",
         name=f"Rata-rata ({rata_rata:.1f}%)",
-        line=dict(color="#F9AB00", width=1.5, dash="dot"),
+        line=dict(color=warna_rata, width=1.5, dash="dot"),
         hovertemplate=f"Rata-rata: {rata_rata:.1f}%<extra></extra>",
     ))
 
     fig.update_layout(
         xaxis_title="Tanggal",
         yaxis_title="Proporsi Bot (%)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        paper_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Poppins, Inter, sans-serif", color="#E8EAED", size=12),
-        legend=dict(bgcolor="#1E1E1E", bordercolor="#555555", borderwidth=1,
-                    font=dict(color="#A0A0A0")),
         margin=dict(l=50, r=20, t=20, b=50),
-        xaxis=dict(gridcolor="#444444", tickformat="%d %b"),
-        yaxis=dict(gridcolor="#444444", ticksuffix="%", rangemode="tozero"),
+        xaxis=dict(tickformat="%d %b"),
+        yaxis=dict(ticksuffix="%", rangemode="tozero"),
         height=300,
         hovermode="x unified",
     )
 
     with st.container(border=True):
         st.markdown(
-            '<div style="font-size:0.75rem;font-weight:600;color:#A0A0A0;'
+            '<div style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);'
             'text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">'
             'Tren Proporsi Bot Terdeteksi · 14 Hari</div>',
             unsafe_allow_html=True,
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme="streamlit")
 
 
 def _render_tabel_berisiko(sesi_list: list[dict]) -> None:
@@ -333,7 +331,7 @@ def _render_tabel_berisiko(sesi_list: list[dict]) -> None:
         try:
             badge_html = badge(klas_disp, jenis)
         except (ValueError, KeyError):
-            badge_html = f'<span style="color:#A0A0A0">{klas_disp}</span>'
+            badge_html = f'<span style="color:var(--text-secondary)">{klas_disp}</span>'
 
         skor_val  = s.get("skor")
         skor_html = skor_bar(float(skor_val)) if skor_val is not None else "—"
@@ -345,21 +343,21 @@ def _render_tabel_berisiko(sesi_list: list[dict]) -> None:
 
         baris_html += (
             "<tr>"
-            f'<td style="color:#E8EAED;padding:10px 12px;border-bottom:1px solid #444444;font-weight:600;">{s["id_sesi"]}</td>'
-            f'<td style="color:#A0A0A0;padding:10px 12px;border-bottom:1px solid #444444;">{waktu}</td>'
-            f'<td style="color:#A0A0A0;padding:10px 12px;border-bottom:1px solid #444444;text-align:center;">{s.get("jumlah_kejadian","—")}</td>'
-            f'<td style="padding:10px 12px;border-bottom:1px solid #444444;min-width:140px;">{skor_html}</td>'
-            f'<td style="color:#A0A0A0;padding:10px 12px;border-bottom:1px solid #444444;">{lat_str}</td>'
-            f'<td style="padding:10px 12px;border-bottom:1px solid #444444;">{badge_html}</td>'
+            f'<td style="color:var(--text-primary);padding:10px 12px;border-bottom:1px solid var(--border-surface);font-weight:600;">{s["id_sesi"]}</td>'
+            f'<td style="color:var(--text-secondary);padding:10px 12px;border-bottom:1px solid var(--border-surface);">{waktu}</td>'
+            f'<td style="color:var(--text-secondary);padding:10px 12px;border-bottom:1px solid var(--border-surface);text-align:center;">{s.get("jumlah_kejadian","—")}</td>'
+            f'<td style="padding:10px 12px;border-bottom:1px solid var(--border-surface);min-width:140px;">{skor_html}</td>'
+            f'<td style="color:var(--text-secondary);padding:10px 12px;border-bottom:1px solid var(--border-surface);">{lat_str}</td>'
+            f'<td style="padding:10px 12px;border-bottom:1px solid var(--border-surface);">{badge_html}</td>'
             "</tr>"
         )
 
     thead = (
         "<thead><tr>"
         + "".join(
-            f'<th style="font-size:0.72rem;font-weight:600;color:#A0A0A0;'
-            f'text-transform:uppercase;letter-spacing:0.06em;padding:10px 12px;'
-            f'border-bottom:2px solid #555555;background:#2C2C2C;text-align:left;">{h}</th>'
+            f'<th style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);'
+            f'text-transform:uppercase;letter-spacing:0.06em;padding:12px 16px;'
+            f'border-bottom:2px solid var(--border-surface);background:var(--bg-surface-2);text-align:left;">{h}</th>'
             for h in ["ID Sesi", "Waktu", "Kejadian", "Skor", "Latensi", "Klasifikasi"]
         )
         + "</tr></thead>"
@@ -367,7 +365,7 @@ def _render_tabel_berisiko(sesi_list: list[dict]) -> None:
 
     with st.container(border=True):
         st.markdown(
-            '<div style="font-size:0.75rem;font-weight:600;color:#A0A0A0;'
+            '<div style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);'
             'text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;">'
             'Sesi Berisiko Terbaru</div>'
             f'<table style="width:100%;border-collapse:collapse;font-size:0.85rem;">'

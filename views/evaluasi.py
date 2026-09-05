@@ -102,18 +102,18 @@ def _render_metrik_utama(df: pd.DataFrame) -> None:
     def fmt_ms(v: float) -> str:
         if np.isnan(v):
             return "—"
-        return f"{v:.0f}" + '<span style="font-size:1.1rem; color:#A0A0A0; font-weight:600; margin-left:2px;">ms</span>'
+        return f"{v:.0f}" + '<span style="font-size:1.1rem; color:var(--text-secondary); font-weight:600; margin-left:2px;">ms</span>'
 
     kartu_html = (
         '<div class="bento-grid">'
         + card(
             judul="PR-AUC",
             nilai=fmt_val(metrik["pr_auc"]),
-            subteks='<span style="color:#10B981">▲ 0,08 vs LSTM</span>',
+            subteks='<span style="color:var(--accent-green)">▲ 0,08 vs LSTM</span>',
             ukuran="sekunder",
-            warna_angka="#3B82F6",
+            warna_angka="var(--accent-blue)",
             teks_kanan="utama",
-            warna_teks_kanan="#3B82F6"
+            warna_teks_kanan="var(--accent-blue)"
         )
         + card(
             judul="AUROC",
@@ -130,7 +130,7 @@ def _render_metrik_utama(df: pd.DataFrame) -> None:
         + card(
             judul="Latensi p95",
             nilai=fmt_ms(lat_p95),
-            subteks='<span style="color:#10B981">&lt; target 50 ms</span>',
+            subteks='<span style="color:var(--accent-green)">&lt; target 50 ms</span>',
             ukuran="sekunder"
         )
         + "</div>"
@@ -176,17 +176,12 @@ def _render_pr_curve(df: pd.DataFrame) -> None:
     fig.update_layout(
         xaxis_title="Recall",
         yaxis_title="Precision",
-        plot_bgcolor="rgba(0,0,0,0)",
-        paper_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Poppins, Inter, sans-serif", color="#E8EAED", size=12),
-        legend=dict(bgcolor="#1E1E1E", bordercolor="#555555", borderwidth=1,
-                    font=dict(color="#A0A0A0")),
         margin=dict(l=40, r=20, t=20, b=40),
-        xaxis=dict(gridcolor="#444444", range=[0, 1]),
-        yaxis=dict(gridcolor="#444444", range=[0, 1.05]),
+        xaxis=dict(range=[0, 1]),
+        yaxis=dict(range=[0, 1.05]),
         height=320,
     )
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width='stretch', theme="streamlit")
 
 
 # ---------------------------------------------------------------------------
@@ -210,24 +205,33 @@ def _render_confusion_matrix(df: pd.DataFrame) -> None:
     cm = confusion_matrix(yt, y_pred)
     tn, fp, fn, tp = cm.ravel() if cm.size == 4 else (0, 0, 0, cm[0, 0])
 
-    def kotak(label: str, nilai: int, warna_bg: str, warna_teks: str, border_col: str) -> str:
+    is_dark = st.context.theme.type == "dark"
+
+    _CM = {
+        "tn": ("#064E3B", "#6EE7B7", "#047857") if is_dark else ("#D1FAE5", "#065F46", "#34D399"),
+        "fp": ("#78350F", "#FCD34D", "#92400E") if is_dark else ("#FEF3C7", "#92400E", "#FBBF24"),
+        "fn": ("#78350F", "#FCD34D", "#92400E") if is_dark else ("#FEF3C7", "#92400E", "#FBBF24"),
+        "tp": ("#1E3A8A", "#93C5FD", "#1E40AF") if is_dark else ("#DBEAFE", "#1E40AF", "#60A5FA"),
+    }
+
+    def kotak(label: str, nilai: int, key: str) -> str:
+        bg, teks, border = _CM[key]
         return (
-            f'<div style="background:{warna_bg}; border-radius:12px; padding:24px 16px; '
-            f'text-align:center; border:1px solid {border_col}; transition: all 0.2s ease; '
-            f'box-shadow: 0 1px 2px rgba(60,64,67,0.15);">'
-            f'  <div style="font-size:2.2rem; font-weight:700; color:{warna_teks}; font-family:var(--font-heading); '
+            f'<div style="background:{bg}; border-radius:12px; padding:24px 16px; '
+            f'text-align:center; border:1px solid {border}; transition: all 0.2s ease;">'
+            f'  <div style="font-size:2.2rem; font-weight:700; color:{teks}; '
             f'       font-variant-numeric:tabular-nums;">{nilai:,}</div>'
-            f'  <div style="font-size:0.75rem; font-weight:600; color:#A0A0A0; '
+            f'  <div style="font-size:0.75rem; font-weight:600; opacity:0.7; '
             f'       text-transform:uppercase; letter-spacing:0.06em; margin-top:8px;">{label}</div>'
             f'</div>'
         )
 
     html = (
         '<div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">'
-        + kotak("TN", tn, "#064E3B", "#6EE7B7", "#047857")
-        + kotak("FP", fp, "#78350F", "#FCD34D", "#92400E")
-        + kotak("FN", fn, "#78350F", "#FCD34D", "#92400E")
-        + kotak("TP", tp, "#1E3A8A", "#93C5FD", "#1E40AF")
+        + kotak("TN", tn, "tn")
+        + kotak("FP", fp, "fp")
+        + kotak("FN", fn, "fn")
+        + kotak("TP", tp, "tp")
         + "</div>"
     )
     st.markdown(html, unsafe_allow_html=True)
@@ -401,10 +405,10 @@ def render() -> None:
             st.markdown(
                 '<div style="padding:16px; text-align:center;">'
                 '  <div style="font-size:2rem; margin-bottom:12px;">📂</div>'
-                '  <div style="font-size:1rem; font-weight:600; color:#E8EAED; margin-bottom:8px;">'
+                '  <div style="font-size:1rem; font-weight:600; color:var(--text-primary); margin-bottom:8px;">'
                 '    File prediksi test belum tersedia'
                 '  </div>'
-                '  <div style="font-size:0.85rem; color:#A0A0A0; margin-bottom:16px;">'
+                '  <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:16px;">'
                 '    Jalankan script berikut sekali dari root project:'
                 '  </div>'
                 '</div>',
@@ -415,7 +419,7 @@ def render() -> None:
                 language="powershell",
             )
             st.markdown(
-                '<div style="font-size:0.8rem; color:#A0A0A0; text-align:center; margin-top:12px;">'
+                '<div style="font-size:0.8rem; color:var(--text-secondary); text-align:center; margin-top:12px;">'
                 '  Script akan membaca sesi dari database, menjalankan inferensi '
                 '  keempat model, dan menyimpan hasilnya.'
                 '</div>',
@@ -436,7 +440,7 @@ def render() -> None:
     with kol_kiri:
         with st.container(border=True):
             st.markdown(
-                '<div style="font-size:0.75rem; font-weight:600; color:#A0A0A0; '
+                '<div style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); '
                 'text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px;">'
                 'Kurva Precision-Recall</div>',
                 unsafe_allow_html=True,
@@ -446,7 +450,7 @@ def render() -> None:
     with kol_kanan:
         with st.container(border=True):
             st.markdown(
-                '<div style="font-size:0.75rem; font-weight:600; color:#A0A0A0; '
+                '<div style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); '
                 'text-transform:uppercase; letter-spacing:0.06em; margin-bottom:16px;">'
                 'Confusion Matrix</div>',
                 unsafe_allow_html=True,
@@ -457,7 +461,7 @@ def render() -> None:
 
     # ── Tabel Perbandingan Model ──────────────────────────────────────────
     st.markdown(
-        '<div style="font-size:0.75rem; font-weight:600; color:#A0A0A0; '
+        '<div style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); '
         'text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">'
         'Perbandingan Model &amp; Baseline</div>',
         unsafe_allow_html=True,
@@ -468,7 +472,7 @@ def render() -> None:
 
     # ── Tabel PR-AUC per Tingkat Bot ──────────────────────────────────────
     st.markdown(
-        '<div style="font-size:0.75rem; font-weight:600; color:#A0A0A0; '
+        '<div style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); '
         'text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">'
         'PR-AUC per Tingkat Serangan Bot</div>',
         unsafe_allow_html=True,

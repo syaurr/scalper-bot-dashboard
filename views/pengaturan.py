@@ -101,8 +101,8 @@ def _hitung_pr_auc() -> dict[str, float | None]:
 
 def _render_kartu(info: dict, pr_auc: float | None, aktif: bool, dipilih: bool) -> None:
     """Render satu kartu model dalam bento card dengan border lebih terang jika dipilih."""
-    warna_border = _WARNA_AKTIF if dipilih else _WARNA_NONAKTIF
-    warna_bg = "#1D2A3A" if dipilih else "#1E1E1E"
+    warna_border = "var(--border-active)" if dipilih else "var(--border-surface)"
+    warna_bg = "var(--bg-surface-2)" if dipilih else "var(--bg-surface)"
     pr_auc_teks  = f"{pr_auc:.4f}" if pr_auc is not None else "—"
 
     if aktif:
@@ -112,16 +112,16 @@ def _render_kartu(info: dict, pr_auc: float | None, aktif: bool, dipilih: bool) 
         badge_aktif_html = ""
 
     html = (
-        '<div style="background:' + warna_bg + '; border:1px solid ' + warna_border + '; border-radius:12px; padding:18px 20px; margin-bottom:12px; box-shadow:0 1px 2px rgba(60,64,67,0.15); transition:all 0.2s ease;">'
-        + '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">'
-        + '<span style="font-size:1.05rem;font-weight:600;color:#E8EAED;font-family:var(--font-heading);">' + info["label"] + '</span>'
-        + badge_aktif_html
-        + '</div>'
-        + '<div style="font-size:0.85rem;color:#A0A0A0;margin-bottom:12px;line-height:1.5;">' + info["desc"] + '</div>'
-        + '<div style="font-size:0.78rem;color:#A0A0A0;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">PR-AUC (data uji): '
-        + '<span style="color:#3B82F6;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:0.9rem;">' + pr_auc_teks + '</span>'
-        + '</div>'
-        + '</div>'
+        f'<div style="background:{warna_bg}; border:1px solid {warna_border}; border-radius:12px; padding:18px 20px; margin-bottom:12px; box-shadow:var(--shadow-sm); transition:all 0.2s ease;">'
+        f'<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">'
+        f'<span style="font-size:1.05rem;font-weight:600;color:var(--text-primary);font-family:var(--font-heading);">{info["label"]}</span>'
+        f'{badge_aktif_html}'
+        f'</div>'
+        f'<div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">{info["desc"]}</div>'
+        f'<div style="font-size:0.78rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">PR-AUC (data uji): '
+        f'<span style="color:var(--accent-blue);font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:0.9rem;">{pr_auc_teks}</span>'
+        f'</div>'
+        f'</div>'
     )
 
     st.markdown(html, unsafe_allow_html=True)
@@ -182,7 +182,7 @@ def render() -> None:
 
     with kol_pilih:
         st.markdown(
-            '<div style="font-size:0.78rem; font-weight:600; color:#A0A0A0; '
+            '<div style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); '
             'text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">'
             "Pilih model"
             "</div>",
